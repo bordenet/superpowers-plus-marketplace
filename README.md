@@ -1,74 +1,38 @@
 # superpowers-plus-marketplace
 
-Claude Code plugin marketplace for [superpowers-plus](https://github.com/bordenet/superpowers-plus) — 107 skills across engineering, wiki, issue tracking, security, writing, productivity, observability, research, and experimental domains.
+Claude Code plugin marketplace for [superpowers-plus](https://github.com/bordenet/superpowers-plus). The plugin includes engineering, productivity, writing, wiki, issue-tracking, observability, security, research, and experimental skills. It includes skills from Jesse Vincent’s [obra/superpowers](https://github.com/obra/superpowers).
 
-Includes all [obra/superpowers](https://github.com/obra/superpowers) skills by Jesse Vincent, bundled directly in superpowers-plus as of v2.6.0.
+## Install
 
-## Installation
+Run the following commands in Claude Code.
 
-Add this marketplace to Claude Code:
-
-```bash
-/plugin marketplace add bordenet/superpowers-plus-marketplace
-```
-
-## Available Plugins
-
-### superpowers-plus
-
-**Description:** 107 skills across 9 domains that enforce the practices AI coding assistants otherwise skip: gates, review pipelines, investigation protocols, and quality loops.
-
-**Install:**
-```bash
-/plugin install superpowers-plus@superpowers-plus-marketplace
-```
-
-**What you get:**
-- 107 skills across 9 domains
-- Engineering (46): commit gates, code review battery, TDD, debugging, feature development, debate, branch conventions, token estimation, CLI audit, GitLab CLI, requirements validation
-- Productivity (22): thinking-orchestrator, adversarial-search, think-twice, todo management, skill authoring, model selector
-- Wiki (8): orchestrator pipeline, verify, refactor, content coherence, secret audit, link verification
-- Writing (8): AI slop detection/elimination, professional language audit, markdown discipline
-- Observability (9): evolution loop, exhaustive audit, completeness checks, holistic repo verification
-- Issue Tracking (5): authoring, editing, link verification, comment debunker
-- Security (5): repo security scan, public-repo IP audit, wiki secret audit, wiki instruction guard, security upgrade
-- Research (3): Perplexity integration, expert interviewer, incorporating research
-- Experimental (1): self-prompting
-
-**Repository:** https://github.com/bordenet/superpowers-plus
-
----
-
-## Quick Start
-
-```bash
+```text
 /plugin marketplace add bordenet/superpowers-plus-marketplace
 /plugin install superpowers-plus@superpowers-plus-marketplace
 ```
 
-Restart Claude Code, then ask:
-- "what skills do I have" — lists all available skills
-- "help me write a wiki page" — triggers wiki-orchestrator pipeline
-- "check this code for secrets" — triggers repo-security-scan skill
-- "review this code" or `/sp-cr-battery` — dispatches 5 parallel specialist reviewers
+Restart Claude Code. Run `claude plugin details superpowers-plus@superpowers-plus-marketplace` to check the native skills inventory. The plugin also provides the `find_skills`, `use_skill`, and `match_skills` MCP tools. The MCP server requires Node.js on your PATH. The marketplace package includes the server’s locked dependencies.
 
-## Marketplace Structure
+For shell commands and editor integrations, use the upstream installer documented in the [installation guide](https://github.com/bordenet/superpowers-plus/blob/main/docs/INSTALLATION.md).
 
+## Publish a marketplace update
+
+The **Publish Marketplace Plugin** workflow builds from upstream `main` and runs the MCP smoke test before publishing. It runs when upstream sends a version update, when marketplace packaging changes land, and daily to pick up upstream commits that keep the same version. Run it manually for an immediate refresh after a promotion.
+
+The catalog pins an exact commit on the generated `plugin-distribution` branch. Each package version includes the upstream commit and builder identifiers so users can refresh even when the upstream version stays the same.
+
+## Local validation
+
+Run these commands from the marketplace checkout with Node, npm, jq, and Claude Code installed.
+
+```bash
+source_repo=/path/to/superpowers-plus
+output_root=$(mktemp -d)
+scripts/build-plugin.sh "$source_repo" origin/main "$output_root/plugin"
+claude plugin validate "$output_root/plugin"
+claude --plugin-dir "$output_root/plugin" plugin details superpowers-plus
 ```
-superpowers-plus-marketplace/
-├── .claude-plugin/
-│   └── marketplace.json    # Plugin catalog
-├── README.md               # This file
-└── LICENSE                 # MIT License
-```
 
-## Support
+## Support and license
 
-- **Issues:** https://github.com/bordenet/superpowers-plus-marketplace/issues
-- **superpowers-plus:** https://github.com/bordenet/superpowers-plus
-
-## License
-
-Marketplace metadata: MIT License
-
-Individual plugins retain their own licenses.
+Report marketplace problems in [marketplace issues](https://github.com/bordenet/superpowers-plus-marketplace/issues). The marketplace metadata is MIT licensed. Plugin code and skills retain their upstream licenses.
