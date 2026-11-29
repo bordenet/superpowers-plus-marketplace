@@ -5,7 +5,7 @@
     "email": "bordenet@users.noreply.github.com"
   },
   "metadata": {
-    "description": "AI slop detection (300+ patterns, 0-100 scoring) and elimination (GVR rewrite loop, 11 strategies) plus 125 skills for engineering gates, wiki management, issue tracking, security audits, and productivity workflows.",
+    "description": "AI slop detection (300+ patterns, 0-100 scoring) and elimination (GVR rewrite loop, 11 strategies) plus 126 skills for engineering gates, wiki management, issue tracking, security audits, and productivity workflows.",
     "version": "1.0.0"
   },
   "plugins": [
@@ -15,10 +15,10 @@
         "source": "url",
         "url": "https://github.com/bordenet/superpowers-plus-marketplace.git",
         "ref": "plugin-distribution",
-        "sha": "200a2a729b4ec568b2bdf41496752c5293797971"
+        "sha": "09a3f2dd895c09cda090c78d4daf09d7e00a1088"
       },
-      "description": "AI slop detection (300+ patterns, 0-100 scoring) and elimination (GVR rewrite loop, 11 strategies) plus 125 skills for engineering gates, wiki management, issue tracking, security audits, and productivity workflows.",
-      "version": "5.3.0+cc9c9b29c699.fd1780e9",
+      "description": "AI slop detection (300+ patterns, 0-100 scoring) and elimination (GVR rewrite loop, 11 strategies) plus 126 skills for engineering gates, wiki management, issue tracking, security audits, and productivity workflows.",
+      "version": "5.3.0+5c0e201a410f.fd1780e9",
       "strict": true
     }
   ]
