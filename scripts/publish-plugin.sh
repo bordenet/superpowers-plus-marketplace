@@ -27,11 +27,6 @@ if [[ -n "$remote_ref" ]]; then
     git -C "$bundle" reset --soft FETCH_HEAD
 fi
 
-for repo in "$catalog_root" "$bundle"; do
-    git -C "$repo" config user.name 'github-actions[bot]'
-    git -C "$repo" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-done
-
 version=$(jq -er .version "$bundle/.claude-plugin/plugin.json")
 git -C "$bundle" add --force --all
 if ! git -C "$bundle" diff --cached --quiet; then
