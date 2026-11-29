@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# -----------------------------------------------------------------------------
+# commit-msg hook — enforce ASCII-only commit messages
+# PURPOSE: Auto-convert common Unicode punctuation to ASCII equivalents, then
+#          reject any remaining non-ASCII characters with a clear diagnostic.
+#          GitLab pre-receive hooks block non-ASCII commit messages; catching
+#          them here gives a fast, local fix rather than a remote rejection.
+# INSTALL: ./tools/install-hooks.sh
+# -----------------------------------------------------------------------------
+set -euo pipefail
+
+COMMIT_MSG_FILE="${1:-}"  # ${1:-} avoids set -u error when called without args (e.g., in tests)
+[[ -f "$COMMIT_MSG_FILE" ]] || exit 0
+
+command -v python3 >/dev/null 2>&1 || {
+    echo "  ERROR: commit-msg hook requires python3 (not found in PATH)" >&2
+    echo "  Install: brew install python3  OR  sudo apt install python3  (or yum/dnf/apk)" >&2
+    exit 1
+}
+
+# Convert Unicode punctuation to ASCII, then reject any remaining non-ASCII.
+# Uses Python for detection (avoids grep -P which requires GNU grep / ugrep).
+# Python exit codes: 0=clean, 1=non-ASCII found (diagnostic printed), 2=internal error
+_python_exit=0
+python3 - "$COMMIT_MSG_FILE" <<'PYEOF' || _python_exit=$?
+import sys, os
+
+# Unicode escape sequences ensure correct characters regardless of file encoding.
+SUBSTITUTIONS = [
+    ('—', '-'),    # em dash      —
+    ('–', '-'),    # en dash      –
+    ('‒', '-'),    # figure dash  ‒
+    ('‐', '-'),    # hyphen       ‐
+    ('→', '->'),   # right arrow  →
+    ('←', '<-'),   # left arrow   ←
+    ('…', '...'),  # ellipsis     …
+    ('‘', "'"),    # left single  ‘
+    ('’', "'"),    # right single ’
+    ('“', '"'),    # left double  “
+    ('”', '"'),    # right double ”
+    ('·', '*'),    # middle dot   ·
+    ('•', '-'),    # bullet       •
+]
+
+path = sys.argv[1]
+
+try:
+    with open(path, encoding='utf-8', errors='strict') as f:
+        text = f.read()
+except UnicodeDecodeError as e:
+    print("  ERROR: commit message is not valid UTF-8 at byte {}.".format(e.start), file=sys.stderr)
+    sys.exit(2)
+
+for src, dst in SUBSTITUTIONS:
+    text = text.replace(src, dst)
+
+# Atomic write: tmp + rename avoids truncating the original on failure.
+tmp = path + '.commit-msg-tmp'
+try:
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write(text)
+    os.replace(tmp, path)
+    # Any stale .commit-msg-tmp from a prior crash is overwritten above and cleaned up by os.replace.
+except Exception as exc:
+    try:
+        os.unlink(tmp)
+    except OSError:
+        pass
+    print("  ERROR: failed to write substituted commit message: {}".format(exc), file=sys.stderr)
+    sys.exit(2)
+
+# Check for remaining non-ASCII (portable: no grep -P required).
+offending_lines = []
+for i, line in enumerate(text.splitlines(), 1):
+    for ch in line:
+        if ord(ch) > 127:
+            offending_lines.append(i)
+            break
+
+if offending_lines:
+    print("", file=sys.stderr)
+    print("  ERROR: commit message contains non-ASCII characters.", file=sys.stderr)
+    print("  GitLab pre-receive rejects non-ASCII commit messages.", file=sys.stderr)
+    print("", file=sys.stderr)
+    print("  Offending lines (open the file to see the characters on these lines):", file=sys.stderr)
+    all_lines = text.splitlines()
+    for lineno in offending_lines:
+        line_text = all_lines[lineno - 1] if lineno - 1 < len(all_lines) else ""
+        bad_chars = sorted({ch for ch in line_text if ord(ch) > 127})
+        codepoints = ", ".join("U+{:04X}".format(ord(c)) for c in bad_chars)
+        print("    Line {}: {}".format(lineno, codepoints), file=sys.stderr)
+    print("", file=sys.stderr)
+    print("  Replace these characters with ASCII equivalents and retry.", file=sys.stderr)
+    print("", file=sys.stderr)
+    sys.exit(1)
+PYEOF
+
+case "$_python_exit" in
+    0) : ;;
+    1) exit 1 ;;  # non-ASCII rejected; Python printed the diagnostic
+    2) exit 1 ;;  # non-UTF-8 / I/O error; Python printed the diagnostic
+    *) echo "  ERROR: Unicode substitution step failed (exit ${_python_exit})" >&2; exit 1 ;;
+esac
+
+# Hash-based banned-term scan (permanent internal-codename denylist -- see
+# tools/check-banned-term-hashes.py). Runs on the commit message itself so a
+# banned term is rejected before the commit object even exists, not just at
+# push time.
+#
+# NOTE: this hook is installed by copying this file to .git/hooks/commit-msg
+# (see install-hooks.sh), so a path resolved relative to this script's own
+# location (BASH_SOURCE) would point at .git/hooks, not tools/, once
+# installed -- check-banned-term-hashes.py lives in the tracked tools/
+# directory, so it must be found via the repo root instead. git invokes
+# commit-msg with CWD at the top of the working tree.
+_REPO_ROOT_FOR_HASH_SCAN="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+_HASH_SCAN_SCRIPT="${_REPO_ROOT_FOR_HASH_SCAN:+$_REPO_ROOT_FOR_HASH_SCAN/tools/check-banned-term-hashes.py}"
+# No separate python3 check needed here -- the top-of-script guard above
+# already exits 1 (with its own clear diagnostic) before this point is ever
+# reached if python3 is absent, so a second check here would be dead,
+# untestable code (code-review-battery, 2026-07-17: Standards Enforcer
+# flagged an earlier version of this branch as having zero test coverage;
+# confirmed the branch was unreachable rather than under-tested, and removed
+# it instead of writing a test for code that can never execute).
+if [[ -n "$_HASH_SCAN_SCRIPT" && -f "$_HASH_SCAN_SCRIPT" ]]; then
+    if ! python3 "$_HASH_SCAN_SCRIPT" < "$COMMIT_MSG_FILE"; then
+        exit 1
+    fi
+fi
+
+# Review-tooling jargon in the message: warn only, never blocks (see the
+# script's own header for what is scanned and when it stays quiet).
+_JARGON_SCRIPT="${_REPO_ROOT_FOR_HASH_SCAN:+$_REPO_ROOT_FOR_HASH_SCAN/tools/commit-msg-jargon.py}"
+if [[ -n "$_JARGON_SCRIPT" && -f "$_JARGON_SCRIPT" ]]; then
+    python3 "$_JARGON_SCRIPT" "$COMMIT_MSG_FILE" || true
+fi
+
+exit 0

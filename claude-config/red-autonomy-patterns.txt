@@ -1,0 +1,49 @@
+# red-autonomy-patterns.txt — patterns that classify a Bash command as a RED
+# action requiring explicit human approval in the current conversation (item 10).
+#
+# FORMAT: One extended-regex per line. Lines beginning with # are comments.
+#         Each pattern is matched against tool_input.command via grep -E.
+#
+# A RED action without an approval token in the current session causes the
+# pre-tool-use-red-autonomy.sh hook to exit 2 (block).
+#
+# See item 10 in the wiki for the approval-token protocol.
+
+# Push to any remote. Tolerates git global options between "git" and the
+# subcommand (git -C <dir> push ..., git -c k=v push ..., git --git-dir=...
+# push ..., git --work-tree=... push ...) -- without this, any global option
+# between "git" and the subcommand made the pattern not match at all,
+# silently exempting that invocation form from the approval gate entirely
+# (found via code-review-battery, 2026-07-12: confirmed a full RED-gate
+# bypass, not just a target-binding bypass. Round 2, 2026-07-12: -c/
+# --git-dir/--work-tree were still missing after the first -C-only fix --
+# confirmed live-exploitable; this is the complete fix).
+(^|[^A-Za-z0-9_])git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+|-c[[:space:]]+[^[:space:]]+[[:space:]]+|--git-dir=[^[:space:]]+[[:space:]]+|--git-dir[[:space:]]+[^[:space:]]+[[:space:]]+|--work-tree=[^[:space:]]+[[:space:]]+|--work-tree[[:space:]]+[^[:space:]]+[[:space:]]+)*push([[:space:]]|$)
+
+# Force push
+(^|[^A-Za-z0-9_])git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+|-c[[:space:]]+[^[:space:]]+[[:space:]]+|--git-dir=[^[:space:]]+[[:space:]]+|--git-dir[[:space:]]+[^[:space:]]+[[:space:]]+|--work-tree=[^[:space:]]+[[:space:]]+|--work-tree[[:space:]]+[^[:space:]]+[[:space:]]+)*push[[:space:]]+.*(--force|-f([[:space:]]|$))
+
+# Branch deletion. Tolerates the same global-option prefix as above, AND any
+# other flag (e.g. -f) appearing before the delete flag -- "git branch -f -D
+# branch-a" bypassed the original anchored-immediately-after-branch pattern
+# entirely, confirmed to actually delete the branch with zero approval check
+# (code-review-battery round 2, 2026-07-12).
+(^|[^A-Za-z0-9_])git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+|-c[[:space:]]+[^[:space:]]+[[:space:]]+|--git-dir=[^[:space:]]+[[:space:]]+|--git-dir[[:space:]]+[^[:space:]]+[[:space:]]+|--work-tree=[^[:space:]]+[[:space:]]+|--work-tree[[:space:]]+[^[:space:]]+[[:space:]]+)*branch.*(^|[^A-Za-z0-9_])(-D|-d|--delete)([[:space:]]|$)
+
+# Reads of the private TODO.md path (via cat/view/less etc.)
+(^|[^A-Za-z0-9_])(cat|view|less|more|head|tail)[[:space:]]+.*~/\.codex/TODO\.md
+
+# Writes to the private TODO.md path
+(^|[^A-Za-z0-9_])(echo[[:space:]]+.+>[[:space:]]+|tee[[:space:]]+).*~/\.codex/TODO\.md
+
+# NOTE: tools/promotion-strict-toggle.sh disable is intentionally NOT listed
+# here. Every pattern in this file shares the generic push/release approval
+# categories in pre-tool-use-red-autonomy.sh's extract_approval_token() --
+# adding it here would let a stale "approve push"/"promote to main" phrase
+# silently authorize it too, defeating AGENTS.md's requirement that it "needs
+# its own fresh authorization, never bundled with the promotion approval
+# itself". It is matched by its own STRICT_DISABLE_PATTERN constant and gated
+# by its own extract_strict_disable_approval_token(), both defined directly
+# in pre-tool-use-red-autonomy.sh. Do not move it into this file without also
+# redesigning the category isolation (see that script's STRICT-DISABLE GATE
+# header comment).

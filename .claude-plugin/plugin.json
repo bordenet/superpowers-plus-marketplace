@@ -1,0 +1,32 @@
+{
+  "name": "superpowers-plus",
+  "description": "AI slop detection (300+ patterns, 0-100 scoring) and elimination (GVR rewrite loop, 11 strategies) plus 125 skills for engineering gates, wiki management, issue tracking, security audits, and productivity workflows.",
+  "version": "5.3.0+cc9c9b29c699.fd1780e9",
+  "author": {
+    "name": "Matt Bordenet",
+    "email": "bordenet@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/bordenet/superpowers-plus",
+  "repository": "https://github.com/bordenet/superpowers-plus",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "slop-detection",
+    "ai-writing",
+    "wiki",
+    "issue-tracking",
+    "security",
+    "observability"
+  ],
+  "skills": [
+    "./plugin-skills/engineering",
+    "./plugin-skills/experimental",
+    "./plugin-skills/issue-tracking",
+    "./plugin-skills/observability",
+    "./plugin-skills/productivity",
+    "./plugin-skills/research",
+    "./plugin-skills/security",
+    "./plugin-skills/wiki",
+    "./plugin-skills/writing"
+  ]
+}

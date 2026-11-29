@@ -1,0 +1,29 @@
+# AI-process self-reference patterns for PR descriptions and commit
+# messages in a downstream adopter's own product repo.
+#
+# These refer to this toolkit's own internal workflow -- an engineer
+# reviewing a PR in an unrelated product repo has no context for them
+# and they read as process narrative, not engineering content.
+#
+# One pattern per line, case-insensitive word-boundary matching. A literal
+# space in a multi-word pattern matches any run of whitespace, including a
+# line break.
+# Lines starting with # are comments.
+#
+# Candidates are scanned in every repo. human-comms-hygiene governs
+# occurrence-level subject exceptions; a repository name grants no exemption.
+
+superpowers-plus
+harsh-review
+harsh review
+progressive harsh review
+cr-battery
+sp-cr-battery
+code-review-battery
+phr score
+phr-vetted
+phr-cleared
+phr round
+llm-skill-review
+which-gate.sh
+review.sh route
