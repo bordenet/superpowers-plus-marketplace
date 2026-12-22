@@ -19,6 +19,15 @@
             "command": "$HOME/.claude/hooks/pre-tool-use-red-autonomy.sh"
           }
         ]
+      },
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/pre-tool-use-review-cap.sh"
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -65,6 +74,10 @@
       {
         "matcher": "",
         "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/user-prompt-submit-record-transcript.sh"
+          },
           {
             "type": "command",
             "command": "$HOME/.claude/hooks/user-prompt-submit-skill-router.sh"
