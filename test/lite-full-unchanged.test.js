@@ -8,9 +8,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-// The installer restart changes source only. Installed output retains its earlier checkpoint.
-// The approval-provenance hook change (shipit issue 567) and its Codex review fixes move the source pin to their tip.
-const ORACLE = '4ab97a3d3e14fc6216c229f6fa0bf5858e92b646';
+// The glab-cli rename changes the installer inputs. The Full fixture verifies
+// the expected paths, contents and sizes from a clean installation.
+const ORACLE = '76ea9a2ddbbb598cfb5085c2ca6fee4662dffae6';
 
 // P1 changes metadata/CI only. Freeze both payload and installer/runtime inputs
 // to prove that Full sees no new file, changed byte, destination, or command.
