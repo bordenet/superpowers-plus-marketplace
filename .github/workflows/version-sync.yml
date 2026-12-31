@@ -16,6 +16,7 @@ on:
       - .github/workflows/version-sync.yml
       - scripts/build-plugin.sh
       - scripts/publish-plugin.sh
+      - scripts/plugin-icon.png
 
 permissions:
   contents: write
@@ -62,8 +63,10 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/claude" --no-audit --no-fund --save-exact @anthropic-ai/claude-code@2.1.332
           claude="$RUNNER_TEMP/claude/node_modules/.bin/claude"
           "$claude" plugin validate "$RUNNER_TEMP/plugin"
+          expected=$(find "$RUNNER_TEMP/plugin/skills" -mindepth 3 -maxdepth 3 -name skill.md -type f ! -path '*/skills/_*/*' | awk 'END { print NR }')
+          (( expected > 0 ))
           "$claude" --plugin-dir "$RUNNER_TEMP/plugin" plugin details superpowers-plus |
-            grep -E '^  Skills \([1-9][0-9]*\)'
+            grep -E "^  Skills \\($expected\\)"
       - name: Publish the tested package and update the catalog
         env:
           GH_TOKEN: ${{ github.token }}
