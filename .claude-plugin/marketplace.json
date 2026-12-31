@@ -15,10 +15,10 @@
         "source": "url",
         "url": "https://github.com/bordenet/superpowers-plus-marketplace.git",
         "ref": "plugin-distribution",
-        "sha": "bf8070d63904eb4a40baec1c0d616857907d7728"
+        "sha": "72297ed0668bb03b951c8cdc542210ee3d68b084"
       },
       "description": "AI slop detection (300+ patterns, 0-100 scoring) and elimination (GVR rewrite loop, 11 strategies) plus 126 skills for engineering gates, wiki management, issue tracking, security audits, and productivity workflows.",
-      "version": "6.0.0+7c9d036fd671.4c36ec43",
+      "version": "6.0.1+f5ab15a45757.4c36ec43",
       "strict": true
     }
   ]
