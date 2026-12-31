@@ -6,7 +6,8 @@ if [[ $# -ne 3 ]]; then
     exit 2
 fi
 
-builder=$(git hash-object "$0")
+icon=$(cd "$(dirname "$0")" && pwd)/plugin-icon.png
+builder=$(git hash-object "$0" "$icon" | git hash-object --stdin)
 upstream=$1
 revision=$(git -C "$upstream" rev-parse --verify --end-of-options "$2^{commit}")
 output=$3
@@ -14,11 +15,12 @@ mkdir -- "$output"
 output=$(cd "$output" && pwd)
 git -C "$upstream" archive "$revision" | tar -x -C "$output"
 
-# Keep the upstream tree intact for MCP discovery and the installers. Claude
-# Code requires uppercase SKILL.md files directly inside each configured group.
+# Keep the original skills for MCP discovery. Claude Code reads the native
+# copies below and ignores contributor guidance at the plugin root.
 cd "$output"
 rm -rf -- .github
-rm -f -- .claude-plugin/marketplace.json
+rm -f -- .claude-plugin/marketplace.json CLAUDE.md
+cp "$icon" .claude-plugin/icon.png
 cp -R skills plugin-skills
 shopt -s nullglob
 groups=()
